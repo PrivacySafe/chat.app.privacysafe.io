@@ -24,7 +24,10 @@ import {
 } from '../../../../types/asmail-msgs.types.ts';
 import { chatIdToString, generateChatMessageId } from '../../../../shared-libs/chat-ids.ts';
 import { registerHeartbeatDelivery } from './heartbeat-delivery.ts';
-import { sendWebRTCSignal } from '../../../../shared-libs/webrtc-signalling.ts';
+import {
+  CONFIRM_DELIVERY_ENABLED,
+  sendWebRTCSignal,
+} from '../../../../shared-libs/webrtc-signalling.ts';
 import { sendSystemDeletableMessage } from '../../mail-sending-service/index.ts';
 import { withoutBlockedRecipients } from '../../../../shared-libs/blocked-recipients.ts';
 import { MAX_CALL_PARTICIPANTS } from '../constants.ts';
@@ -611,6 +614,13 @@ export interface SendWebRTCMsgOpts {
    * it triggered are spent. For telling the user; the recovery has been tried.
    */
   onUndelivered?: (peerAddr: string, err: unknown) => void;
+  /**
+   * Called when the platform confirmed the delivery. Never on a send that was
+   * merely queued: with confirmation off the result says "the core took the
+   * message", and passing that on as "delivered" is the misreading that made a
+   * 'start' lost on the server look fine (2026-08-12).
+   */
+  onDelivered?: (peerAddr: string) => void;
 }
 
 export async function sendWebRTCMsg(
@@ -649,6 +659,10 @@ export async function sendWebRTCMsg(
     reportFailure: CONFIRMED_DELIVERY_STAGES.has(webrtcMsg.stage),
     onFailure: opts?.onUndelivered,
   });
+
+  if (ok && CONFIRM_DELIVERY_ENABLED && CONFIRMED_DELIVERY_STAGES.has(webrtcMsg.stage)) {
+    opts?.onDelivered?.(peerAddr);
+  }
 
   await sysMsgSent;
 

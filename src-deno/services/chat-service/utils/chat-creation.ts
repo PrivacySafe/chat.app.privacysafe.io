@@ -853,7 +853,21 @@ export async function chatCreation({
     }
 
     if (chatId.isGroupChat) {
-      const updatedChat = await data.updateGroupChatRecord(chatId.chatId, { status: 'accepted' });
+      // Accepting is the one place that says the user has accepted. An admin's
+      // list of who accepted no longer does (it does not speak for the user,
+      // see handleUpdateMembersInvitationData), and for a week nothing did:
+      // the status moved to 'accepted' while the user's own `hasAccepted`
+      // stayed false, so the group never switched on, and a call in it was
+      // dropped as a call from a chat not accepted here (2026-12-02).
+      const members = { ...(chat as GroupChatDbEntry).members };
+      const ownKey = findMemberKey(members, ownAddr);
+      if (ownKey) {
+        members[ownKey] = { ...members[ownKey], hasAccepted: true };
+      }
+      const updatedChat = await data.updateGroupChatRecord(chatId.chatId, {
+        status: 'accepted',
+        ...(ownKey ? { members } : {}),
+      });
       emit.chat.updated(updatedChat);
 
       if (updatedChat) {

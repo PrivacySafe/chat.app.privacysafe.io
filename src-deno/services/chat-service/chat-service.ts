@@ -43,6 +43,7 @@ import { makeLocalSystemEvents } from './local-system-events.ts';
 import { setPinnedMessage } from './utils/chat-pinning.ts';
 import { setChatPinned } from './utils/chat-list-pinning.ts';
 import { getLastServerReachability } from '../../utils/check-server-reachability.ts';
+import { repairOwnAcceptanceOfGroups } from './utils/own-acceptance-repair.ts';
 import { makeLogger } from '../../../shared-libs/logger.ts';
 
 const log = makeLogger('ChatService');
@@ -77,6 +78,13 @@ export async function chatService(
     msgDeletion,
     msgStatusUpdating,
   } = ctx;
+
+  // Before anything reads the chats: groups accepted while accepting did not
+  // record it (see repairOwnAcceptanceOfGroups). A failure here must not keep
+  // the service from starting - those groups are then simply as they were.
+  await repairOwnAcceptanceOfGroups(data, ownAddr).catch(err => {
+    log.error(`Failed to repair the user's own acceptance of group chats`, err);
+  });
 
   const incoming = makeIncomingMessages(ctx);
   const chatEntry = makeChatEntry(ctx, incoming);

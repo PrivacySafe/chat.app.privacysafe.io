@@ -396,6 +396,17 @@ export function callInChat({
     });
   }
 
+  /**
+   * The platform confirmed an invitation reached the peer's mail server. Tells
+   * the call window, so that the host sees the wait change from "sending the
+   * invitation" to "waiting for an answer".
+   */
+  function reportDeliveredInvite(peerAddr: string): void {
+    guiInstance?.notifyOfDeliveredSignal?.(peerAddr, 'start').catch(err => {
+      log.warn(`Failed to tell the call window about delivered 'start'`, err);
+    });
+  }
+
   // ===========================================================================
   // Role Initialization
   // ===========================================================================
@@ -489,6 +500,7 @@ export function callInChat({
               sendWebRTCMsg(info.chatId, peer.addr, info.ownAddr, startMsg, {
                 stillNeeded: () => inviteStillPending(peer.addr),
                 onUndelivered: () => reportUndeliveredInvite(peer.addr),
+                onDelivered: () => reportDeliveredInvite(peer.addr),
               }).catch(err => {
                 log.error(`Failed to send call-start signal to ${peer.addr}`, err);
               });
