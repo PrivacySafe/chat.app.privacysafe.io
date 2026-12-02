@@ -43,6 +43,9 @@ import { makeLocalSystemEvents } from './local-system-events.ts';
 import { setPinnedMessage } from './utils/chat-pinning.ts';
 import { setChatPinned } from './utils/chat-list-pinning.ts';
 import { getLastServerReachability } from '../../utils/check-server-reachability.ts';
+import { makeLogger } from '../../../shared-libs/logger.ts';
+
+const log = makeLogger('ChatService');
 
 /**
  * The chat service: assembles its parts and hands out the ChatSrv methods.
@@ -236,7 +239,7 @@ export async function chatService(
     });
     blacklistTracker.setChangeHandler(changes => {
       handleBlacklistChanges(changes).catch(err =>
-        w3n.log('error', `Fail to write contact blocking records`, err),
+        log.error(`Fail to write contact blocking records`, err),
       );
     });
   }

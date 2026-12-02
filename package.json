@@ -1,6 +1,6 @@
 {
   "name": "chat.app.privacysafe.io",
-  "version": "0.12.51",
+  "version": "0.12.52",
   "license": "GPL-3.0-or-later",
   "private": true,
   "type": "module",
@@ -25,6 +25,10 @@
     "test:deno-bundle-apis": "deno test -A --no-check ci/deno-bundle-web-apis.test.ts",
     "test:connectivity-status": "deno test -A --no-check ci/connectivity-status.test.ts",
     "test:sync-sender": "deno test -A --no-check ci/sync-sender-check.test.ts",
+    "test:chat-deletion-replay": "deno test -A --no-check ci/chat-deletion-replay.test.ts",
+    "test:logger-format": "deno test -A --no-check ci/logger-format.test.ts",
+    "test:flatten-log": "deno test -A --no-check ci/flatten-log.test.ts",
+    "log:flatten": "deno run --allow-read scripts/flatten-log.ts",
     "test:peer-authority": "deno test -A --no-check ci/peer-authority.test.ts ci/peer-input-checks.test.ts",
     "run:mac:1": "bash ./run-test-mac.sh /Applications/privacysafe.app 2>&1 | tee live-user1-A.log",
     "run:mac:2": "bash ./run-test-mac1.sh /Applications/privacysafe.app 2>&1 | tee live-user1-B.log",
