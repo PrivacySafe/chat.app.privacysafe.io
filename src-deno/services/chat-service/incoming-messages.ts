@@ -25,7 +25,6 @@ import type {
 import type { ChatSrv } from '../../types/index.ts';
 import { areAddressesEqual, includesAddress } from '../../../shared-libs/address-utils.ts';
 import { areChatIdsEqual, chatIdToString } from '../../../shared-libs/chat-ids.ts';
-import { INBOX_SCAN_FLOOR_MS } from '../../../shared-libs/constants/index.ts';
 import {
   canReceiveRegularMessages,
   checkChatMessageJSON,
@@ -33,6 +32,8 @@ import {
 } from './utils/_msgs-related-methods.ts';
 import { handleIncomingSync } from './utils/handle-incoming-sync.ts';
 import { makeIncomingSystemMsgs } from './incoming-system-msgs.ts';
+import { latestOwnInvitation } from './utils/chat-creation.ts';
+import { refreshListingFloor } from './utils/refresh-floor.ts';
 import type { ChatSrvCtx } from './chat-srv-ctx.ts';
 import { isMsgNotFound, uniqueByMsgId } from '../mail-service/inbox-listing.ts';
 import { makeLogger } from '../../../shared-libs/logger.ts';
@@ -357,7 +358,10 @@ export function makeIncomingMessages(ctx: ChatSrvCtx) {
     // newness is gauged by the chat's own row count, which only a message that
     // actually adds a record moves.
     const startedAt = Date.now();
-    const fromTS = data.getLatestIncomingMsgTimestampInChat(chatId) ?? INBOX_SCAN_FLOOR_MS;
+    const fromTS = refreshListingFloor(
+      data.getLatestIncomingMsgTimestampInChat(chatId),
+      latestOwnInvitation(data.getNotRegularMessagesByChat(chatId))?.timestamp,
+    );
     const messagesBefore = data.countMessagesInChat(chatId);
     const listed = uniqueByMsgId(await w3n.mail!.inbox.listMsgs(fromTS));
 

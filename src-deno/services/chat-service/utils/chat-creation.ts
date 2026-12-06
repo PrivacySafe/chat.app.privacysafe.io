@@ -565,7 +565,14 @@ export async function chatCreation({
     // invited the user ('invited' here) used to switch the chat on by sending an
     // acceptance of its own, without the user ever deciding.
     if (chat.status !== 'initiated') {
-      log.warn(`Acceptance from ${chat.peerCAddr} of a chat in status ${chat.status}; ignoring it`);
+      if (chat.status === 'on') {
+        // Already applied: the catch-up started by switching the chat on reads
+        // this very acceptance again, and a resent one (invitation-resend.ts)
+        // may come twice. Neither is anything to be warned about.
+        log.info(`Acceptance from ${chat.peerCAddr} of a chat already on; ignoring it`);
+      } else {
+        log.warn(`Acceptance from ${chat.peerCAddr} of a chat in status ${chat.status}; ignoring it`);
+      }
       await data.scheduleInboxMsgRemoval(msgId);
       return false;
     }
