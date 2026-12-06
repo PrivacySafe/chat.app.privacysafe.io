@@ -1,6 +1,6 @@
 {
   "name": "chat.app.privacysafe.io",
-  "version": "0.12.54",
+  "version": "0.12.55",
   "license": "GPL-3.0-or-later",
   "private": true,
   "type": "module",
@@ -17,6 +17,9 @@
     "test:i18n-keys": "deno test -A --no-check ci/i18n-keys.test.ts",
     "test:blocked-inbox-retention": "deno test -A --no-check ci/blocked-inbox-retention.test.ts",
     "test:invitation-sync": "deno test -A --no-check ci/invitation-sync.test.ts",
+    "test:implicit-acceptance": "deno test -A --no-check ci/implicit-acceptance.test.ts",
+    "test:invitation-delivery-log": "deno test -A --no-check ci/invitation-delivery-log.test.ts",
+    "test:invitation-resend": "deno test -A --no-check ci/invitation-resend.test.ts",
     "test:chats-resync": "deno test -A --no-check ci/chats-resync.test.ts",
     "test:auto-backup": "deno test -A --no-check ci/auto-backup.test.ts",
     "test:zip-size-guard": "deno test -A --no-check ci/zip-size-guard.test.ts",
